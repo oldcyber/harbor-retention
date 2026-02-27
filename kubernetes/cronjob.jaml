@@ -1,0 +1,118 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: harbor-retention
+  namespace: harbor
+spec:
+  schedule: "0 2 * * *"  # Ежедневно в 2:00 UTC
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: harbor-retention
+          containers:
+          - name: harbor-retention
+            image: harbor.example.com/infra/harbor-retention:1.0.0
+            env:
+            - name: HARBOR_URL
+              value: "https://harbor.example.com"
+            - name: HARBOR_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: harbor-robot-token
+                  key: username
+            - name: HARBOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: harbor-robot-token
+                  key: password
+            - name: DRY_RUN
+              value: "false"
+            - name: MIN_AGE_DAYS
+              value: "1"
+            - name: LOG_LEVEL
+              value: "info"
+            - name: LOG_FORMAT
+              value: "json"
+            - name: MAX_DELETE_PER_RUN
+              value: "1000"
+            # Rules configuration via environment variables
+            - name: RULE_0_PATTERN
+              value: '^[0-9]+\.[0-9]+\.[0-9]+$'
+            - name: RULE_0_KEEP
+              value: "10"
+            - name: RULE_0_PROJECT
+              value: "<YOUR_PROJECT>"
+            - name: RULE_0_REPOSITORY
+              value: "*"
+            - name: RULE_0_PRIORITY
+              value: "100"
+            - name: RULE_0_DESCRIPTION
+              value: "Release tags 3-numbers"
+            - name: RULE_1_PATTERN
+              value: '^[0-9]+\.[0-9]+\.[0-9]+-'
+            - name: RULE_1_KEEP
+              value: "5"
+            - name: RULE_1_PROJECT
+              value: "<YOUR_PROJECT>"
+            - name: RULE_1_REPOSITORY
+              value: "*"
+            - name: RULE_1_PRIORITY
+              value: "90"
+            - name: RULE_1_DESCRIPTION
+              value: "Feature tags 3-numbers"
+
+            - name: RULE_2_PATTERN
+              value: '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'
+            - name: RULE_2_KEEP
+              value: "10"
+            - name: RULE_2_PROJECT
+              value: "<YOUR_PROJECT>"
+            - name: RULE_2_REPOSITORY
+              value: "*"
+            - name: RULE_2_PRIORITY
+              value: "80"
+            - name: RULE_2_DESCRIPTION
+              value: "Release tags 4-numbers"
+            - name: RULE_3_PATTERN
+              value: '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+-'
+            - name: RULE_3_KEEP
+              value: "5"
+            - name: RULE_3_PROJECT
+              value: "<YOUR_PROJECT>"
+            - name: RULE_3_REPOSITORY
+              value: "*"
+            - name: RULE_3_PRIORITY
+              value: "70"
+            - name: RULE_3_DESCRIPTION
+              value: "Feature tags 4-numbers"
+
+            - name: RULE_99_PATTERN
+              value: ".*"
+            - name: RULE_99_KEEP
+              value: "0"
+            - name: RULE_99_PRIORITY
+              value: "10"
+            - name: RULE_99_DESCRIPTION
+              value: "Cleanup unmatched tags"
+            resources:
+              requests:
+                memory: "128Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "500m"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001

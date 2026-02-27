@@ -1,0 +1,7 @@
+.git
+.gitignore
+*.md
+.vscode
+.idea
+*.log
+tmp/
