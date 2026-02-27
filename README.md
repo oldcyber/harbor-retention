@@ -3,6 +3,10 @@
 [![Go Version](https://img.shields.io/badge/Go-1.21+-00ADD8)](https://golang.org)
 [![Harbor Compatibility](https://img.shields.io/badge/Harbor-2.0%2B-4A90E2)](https://goharbor.io)
 
+[English version](./README_eng.md) | Русская версия
+
+---
+
 Утилита для гибкого управления политиками хранения образов в Harbor с поддержкой произвольных регулярных выражений, контекстных правил и безопасного удаления.
 
 > 💡 **Почему не встроенные политики хранения?**  
@@ -170,7 +174,8 @@ harbor-retention/
 ├── pkg/
 │   └── matcher/          # Glob-матчер для проектов/репозиториев
 ├── docs/                 # Документация
-│   └── UTILITY.md        # Руководство по использованию утилиты
+│   ├── UTILITY.md        # Руководство (английский)
+│   └── UTILITY_eng.md   # Руководство (русский)
 ├── k8s/                  # Манифесты Kubernetes
 │   ├── cronjob.yaml
 │   ├── serviceaccount.yaml

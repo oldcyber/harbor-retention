@@ -3,6 +3,8 @@
 
 ### 📄 `docs/UTILITY.md`
 
+[English version](./UTILITY_eng.md) | [Русская версия](./UTILITY.md)
+
 ```markdown
 # Harbor Retention Utility — Руководство пользователя
 
