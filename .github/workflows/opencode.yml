@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Run opencode
+        # TODO: Pin to specific version/SHA for supply chain security
         uses: anomalyco/opencode/github@latest
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
